@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Nutrición y Mercado</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #e2e8f0;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: #f1f5f9; margin: 0; padding: 20px; color: var(--dark); }
+        .app-container { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { background: var(--primary); color: white; padding: 30px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 10px 0 0; opacity: 0.9; }
+        
+        .controls { padding: 20px; display: flex; justify-content: center; align-items: center; gap: 15px; background: #eff6ff; border-bottom: 1px solid var(--gray); }
+        .controls label { font-weight: 600; }
+        .controls input { padding: 10px; width: 70px; border: 2px solid #bfdbfe; border-radius: 8px; font-size: 16px; text-align: center; outline: none; }
+        .controls button { padding: 10px 24px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .controls button:hover { background: #1d4ed8; }
+
+        .dashboard { padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: var(--light); border: 1px solid var(--gray); border-radius: 12px; padding: 20px; }
+        .card h2 { margin-top: 0; font-size: 18px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid var(--gray); text-align: left; }
+        th { color: #64748b; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        
+        .presupuesto-total { background: var(--success); color: white; padding: 15px; border-radius: 8px; text-align: center; font-size: 20px; font-weight: bold; margin-top: 15px; }
+        
+        .menu-semanal { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .dia { background: white; padding: 12px; border-radius: 8px; border-left: 4px solid var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .dia strong { display: block; color: var(--primary); margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>📊 Planificador Smart de Nutrición</h1>
+        <p>Calcula tu mercado, presupuesto y menú en segundos</p>
+    </div>
+
+    <div class="controls">
+        <label for="personas">Personas en casa:</label>
+        <input type="number" id="personas" value="4" min="1">
+        <button onclick="calcularApp()">Actualizar Datos</button>
+    </div>
+
+    <div class="dashboard">
+        <!-- SECCIÓN 1: COMPRAS Y PRESUPUESTO -->
+        <div class="card">
+            <h2>🛒 Lista de Compras y Presupuesto</h2>
+            <table>
+                <thead>
+                    <tr><th>Producto</th><th>Cantidad</th><th>Est. (S/)</th></tr>
+                </thead>
+                <tbody id="lista-compras"></tbody>
+            </table>
+            <div class="presupuesto-total" id="total-presupuesto">Total: S/ 0.00</div>
+        </div>
+
+        <!-- SECCIÓN 2: MENÚ DE LA SEMANA -->
+        <div class="card">
+            <h2>🍽️ Distribución del Menú (Almuerzos)</h2>
+            <div class="menu-semanal">
+                <div class="dia"><strong>Lunes</strong>Lentejas bebé + Pollo a la plancha + Ensalada fresca</div>
+                <div class="dia"><strong>Martes</strong>Sudado de pescado (Bonito) + Camote + Arroz</div>
+                <div class="dia"><strong>Miércoles</strong>Frejol canario + Pollo a la olla + Ensalada de pepino</div>
+                <div class="dia"><strong>Jueves</strong>Lentejas (reserva) + Pescado a la plancha + Lechuga</div>
+                <div class="dia"><strong>Viernes</strong>Frejoles (reserva) + Saltadito de pollo + Arroz</div>
+                <div class="dia"><strong>Sábado</strong>Falso lomo saltado de pollo + Papa en bastones</div>
+                <div class="dia"><strong>Domingo</strong>Escabeche de pescado + Camote + Huevo duro</div>
+            </div>
+            <p style="font-size: 12px; color: #64748b; margin-top: 15px;">* Desayuno fijo: 2 huevos + pan/avena.<br>* Cena fija: Mate + Tostadas + Proteína ligera.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcularApp() {
+    const num = parseInt(document.getElementById('personas').value) || 1;
+    
+    // Base de datos de costos (porciones por 1 persona a la semana)
+    const productos = [
+        { nombre: "Huevos", cant: 15, und: "und", precioXunidad: 0.28 },
+        { nombre: "Pollo (Pechuga)", cant: 1, und: "kg", precioXunidad: 13.00 },
+        { nombre: "Pescado (Bonito)", cant: 0.5, und: "kg", precioXunidad: 7.00 },
+        { nombre: "Arroz y Avena", cant: 0.75, und: "kg", precioXunidad: 4.50 },
+        { nombre: "Menestras", cant: 0.5, und: "kg", precioXunidad: 6.25 },
+        { nombre: "Verduras y Tubérculos", cant: 2.5, und: "kg", precioXunidad: 3.50 },
+        { nombre: "Frutas (Plátano/Mandarina)", cant: 1.5, und: "kg", precioXunidad: 4.00 }
+    ];
+
+    const tabla = document.getElementById('lista-compras');
+    tabla.innerHTML = "";
+    let totalSoles = 0;
+
+    productos.forEach(p => {
+        const cantTotal = (p.cant * num).toFixed(1);
+        const costoTotal = (p.cant * p.precioXunidad * num);
+        totalSoles += costoTotal;
+        
+        // Formatear cantidades para que se vea limpio (sin decimales en huevos)
+        const cantidadMostrada = p.und === 'und' ? Math.round(cantTotal) : cantTotal;
+
+        tabla.innerHTML += `
+            <tr>
+                <td>${p.nombre}</td>
+                <td><strong>${cantidadMostrada}</strong> <small>${p.und}</small></td>
+                <td>S/ ${costoTotal.toFixed(2)}</td>
+            </tr>
+        `;
+    });
+
+    // Actualizar el botón verde de total
+    document.getElementById('total-presupuesto').innerHTML = `Total Estimado: S/ ${totalSoles.toFixed(2)}`;
+}
+
+// Cargar la app al inicio
+window.onload = calcularApp;
+</script>
+
+</body>
+</html>
